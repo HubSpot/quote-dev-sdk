@@ -50,6 +50,7 @@ export interface QuoteProperties {
   hs_slug?: string;
   hs_status?: string;
   hs_tax_total?: number;
+  hs_term_length?: string;
   hs_tcv?: number;
   hs_terms?: string;
   hs_test_mode?: boolean;

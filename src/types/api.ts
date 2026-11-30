@@ -1,13 +1,10 @@
+import { QUOTE_FEATURE } from '../events/constants';
+
 export type AcceptanceMethod = 'clickwrap' | 'esignature' | 'print_and_sign';
 
 export type PaymentStatus = 'PAID' | 'PROCESSING' | 'PENDING';
 
-export type QuoteFeature =
-  | 'acceptance'
-  | 'payments'
-  | 'totals'
-  | 'pdf'
-  | 'buyerDetails';
+export type QuoteFeature = (typeof QUOTE_FEATURE)[keyof typeof QUOTE_FEATURE];
 
 export interface QuoteSigner {
   name?: string;
