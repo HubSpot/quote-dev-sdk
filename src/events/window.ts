@@ -1,7 +1,7 @@
 import { ControlState, QuoteConfig, QuoteFeature } from '../types/api';
 import { QUOTE_EVENT, QUOTE_FEATURE } from './constants';
 
-type ActionFn = (...args: any[]) => any;
+type ActionFn = (...args: unknown[]) => unknown;
 
 interface HsQuoteGlobal {
   eventCache: Record<string, unknown>;
@@ -21,18 +21,21 @@ const DEFAULT_CONTROL_STATE: ControlState = {
   reason: null,
 };
 
+const CONTROLLED_FEATURES: readonly QuoteFeature[] = [
+  QUOTE_FEATURE.ACCEPTANCE,
+  QUOTE_FEATURE.PAYMENTS,
+];
+
 const getGlobal = (): HsQuoteGlobal | null => {
   if (typeof window === 'undefined') return null;
-  if (!window.__hsQuote) {
-    window.__hsQuote = {
-      eventCache: {},
-      controls: {
-        [QUOTE_FEATURE.ACCEPTANCE]: { ...DEFAULT_CONTROL_STATE },
-        [QUOTE_FEATURE.PAYMENTS]: { ...DEFAULT_CONTROL_STATE },
-      },
-      actions: {},
-    };
+  const g: Partial<HsQuoteGlobal> = window.__hsQuote ?? {};
+  g.eventCache ??= {};
+  g.actions ??= {};
+  const controls = (g.controls ??= {});
+  for (const feature of CONTROLLED_FEATURES) {
+    controls[feature] ??= { ...DEFAULT_CONTROL_STATE };
   }
+  window.__hsQuote = g as HsQuoteGlobal;
   return window.__hsQuote;
 };
 
@@ -123,10 +126,13 @@ export const invokeAction = <T>(name: string, ...args: unknown[]): T => {
   return fn(...args) as T;
 };
 
-export const writeAction = (name: string, fn: ActionFn): void => {
+export const writeAction = <Args extends unknown[]>(
+  name: string,
+  fn: (...args: Args) => unknown
+): void => {
   const g = getGlobal();
   if (!g) return;
-  g.actions[name] = fn;
+  g.actions[name] = fn as ActionFn;
 };
 
 export const getQuoteConfig = (): QuoteConfig | null =>

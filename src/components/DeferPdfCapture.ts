@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createElement, useEffect, useState } from 'react';
 import { PDF_SIGNAL_ATTR, PDF_SIGNAL_NAME_ATTR } from '../events/constants';
 import { emitPdfSignalResolved } from '../events/window';
 
@@ -30,11 +30,10 @@ export const DeferPdfCapture = ({ name, ready }: DeferPdfCaptureProps) => {
   }, [name, ready, isResolved]);
 
   if (isResolved || !name) return null;
-  return (
-    <span
-      {...{ [PDF_SIGNAL_ATTR]: '', [PDF_SIGNAL_NAME_ATTR]: name }}
-      hidden
-      aria-hidden="true"
-    />
-  );
+  return createElement('span', {
+    [PDF_SIGNAL_ATTR]: '',
+    [PDF_SIGNAL_NAME_ATTR]: name,
+    hidden: true,
+    'aria-hidden': 'true',
+  });
 };
